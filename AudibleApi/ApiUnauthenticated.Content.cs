@@ -9,9 +9,12 @@ public partial class ApiUnauthenticated
 {
 	protected const string CONTENT_PATH = "/1.0/content";
 	public async Task<ContentMetadata?> GetContentMetadataAsync(string asin, ChapterTitlesType chapterTitlesType = ChapterTitlesType.Tree)
-		=> await GetContentMetadataAsync(asin, null, null, null, chapterTitlesType);
+		=> await GetContentMetadataAsync(asin, null, null, (string?)null, chapterTitlesType);
 
 	public async Task<ContentMetadata?> GetContentMetadataAsync(string asin, DrmType? drmType, string? acr, long? fileVersion, ChapterTitlesType chapterTitlesType = ChapterTitlesType.Tree)
+		=> await GetContentMetadataAsync(asin, drmType, acr, fileVersion?.ToString(), chapterTitlesType);
+
+	public async Task<ContentMetadata?> GetContentMetadataAsync(string asin, DrmType? drmType, string? acr, string? fileVersion, ChapterTitlesType chapterTitlesType = ChapterTitlesType.Tree)
 	{
 		asin = ArgumentValidator.EnsureNotNullOrWhiteSpace(asin, nameof(asin)).ToUpper().Trim();
 		if (drmType.HasValue != acr is not null)
@@ -24,8 +27,8 @@ public partial class ApiUnauthenticated
 			sb.Append($"&acr={acr}");
 			sb.Append($"&drm_type={drmType.Value}");
 		}
-		if (fileVersion.HasValue)
-			sb.Append($"&file_version={fileVersion.Value}");
+		if (!string.IsNullOrWhiteSpace(fileVersion))
+			sb.Append($"&file_version={fileVersion}");
 
 		var response = await AdHocNonAuthenticatedGetAsync(sb.ToString());
 		var contentMetadata = await response.Content.ReadAsDtoAsync<MetadataDtoV10>();

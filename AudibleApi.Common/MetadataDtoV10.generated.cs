@@ -77,8 +77,7 @@ public record ContentReference
 	public long ContentSizeInBytes { get; set; }
 
 	[JsonProperty("file_version")]
-	[JsonConverter(typeof(ParseStringConverter))]
-	public long FileVersion { get; set; }
+	public string? FileVersion { get; set; }
 
 	[JsonProperty("marketplace")]
 	public required string Marketplace { get; set; }
