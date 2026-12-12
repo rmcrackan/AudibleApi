@@ -508,4 +508,49 @@
 		[TestMethod]
 		public void populated() => new Series { Asin = "a", Title = "t" }.ToString().ShouldBe("[a] t");
 	}
+
+	[TestClass]
+	public class ContentReference_FileVersion
+	{
+		[TestMethod]
+		[DataRow("1")]
+		[DataRow("1-s")]
+		public void parses_string_file_version(string fileVersion)
+		{
+			var json = Newtonsoft.Json.Linq.JObject.Parse($$"""
+				{
+					"content_license": {
+						"asin": "B0GRWVVBDH",
+						"drm_type": "Widevine",
+						"status_code": "Granted",
+						"content_metadata": {
+							"chapter_info": {
+								"brandIntroDurationMs": 0,
+								"brandOutroDurationMs": 0,
+								"chapters": [],
+								"is_accurate": true,
+								"runtime_length_ms": 1000,
+								"runtime_length_sec": 1
+							},
+							"content_reference": {
+								"acr": "CR!TEST",
+								"asin": "B0GRWVVBDH",
+								"codec": "mp4a.40.42",
+								"content_format": "M4A_XHE",
+								"content_size_in_bytes": 12345,
+								"file_version": "{{fileVersion}}",
+								"marketplace": "ALMIKO4SZCSAR",
+								"sku": "BK_ACX0_501822",
+								"tempo": "1.0",
+								"version": "111428521"
+							}
+						}
+					}
+				}
+				""");
+
+			var dto = ContentLicenseDtoV10.FromJson(json, "A", "B", "C");
+			dto.ContentLicense?.ContentMetadata?.ContentReference.FileVersion.ShouldBe(fileVersion);
+		}
+	}
 }
